@@ -1,0 +1,29 @@
+<form method="POST" action="/register">
+  {{ csrfField() }}
+
+  <div>
+    <label for="fullName">Full Name</label>
+    <input type="text" name="fullName" id="fullName" value="{{ old('fullName', '') }}" />
+  </div>
+
+  <div>
+    <label for="email">Email</label>
+ <input type="email" name="email" id="email" value="{{ old('email', '') }}" />
+  </div>
+
+  <div>
+    <label for="password">Password</label>
+    <input type="password" name="password" id="password" />
+  </div>
+
+  <div>
+    <label for="role">Role</label>
+   <select name="role" id="role">
+  <option value="">Select role</option>
+  <option value="lender" {{ old('role') === 'lender' ? 'selected' : '' }}>Lender</option>
+  <option value="borrower" {{ old('role') === 'borrower' ? 'selected' : '' }}>Borrower</option>
+</select>
+  </div>
+
+  <button type="submit">Create account</button>
+</form>

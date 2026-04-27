@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Borrower Dashboard</title>
+  @vite(['resources/css/app.css', 'resources/js/app.js'])
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-slate-100 min-h-screen">
+  @include('partials/navbar')
+
+  <main class="max-w-6xl mx-auto px-4 py-6">
+    @include('partials/flash')
+
+    <h1 class="text-3xl font-bold text-slate-900 mb-6">Borrower Dashboard</h1>
+
+    <div class="bg-white rounded-2xl shadow p-5 mb-6">
+      <p class="text-slate-700">
+        Welcome, <span class="font-semibold">{{ user.fullName }}</span>
+      </p>
+    </div>
+
+    <div class="flex gap-3 mb-6">
+  <a
+    href="/transactions/create"
+    class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl font-medium"
+  >
+    Add Transaction
+  </a>
+</div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+      <div class="bg-white rounded-2xl shadow p-5">
+        <p class="text-sm text-slate-500 mb-1">Income</p>
+        <p class="text-2xl font-bold text-slate-900">{{ income }}</p>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow p-5">
+        <p class="text-sm text-slate-500 mb-1">Expenses</p>
+        <p class="text-2xl font-bold text-slate-900">{{ expenses }}</p>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow p-5">
+        <p class="text-sm text-slate-500 mb-1">Balance</p>
+        <p class="text-2xl font-bold text-slate-900">{{ balance }}</p>
+      </div>
+    </div>
+
+    {{-- Chart summary --}}
+    <section class="bg-white rounded-2xl shadow p-5 mb-6">
+  <h2 class="text-xl font-semibold text-slate-900 mb-4">Income vs Expenses</h2>
+  <div class="h-80">
+    <canvas id="financeChart"></canvas>
+  </div>
+</section>
+
+    <section class="bg-white rounded-2xl shadow p-5 mb-6">
+      <h2 class="text-xl font-semibold text-slate-900 mb-4">Your Loans</h2><br>
+   
+
+      @if(loans.length)
+        <div class="space-y-4">
+          @each(loan in loans)
+            <div class="border border-slate-200 rounded-2xl p-5">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
+                <p class="text-slate-700">
+              <span class="font-semibold">Lender:</span>
+              {{ lenderMap && lenderMap[loan.lenderId] ? lenderMap[loan.lenderId] : 'Unknown Lender' }}
+            </p>
+                <p class="text-slate-700">
+                  <span class="font-semibold">Loan Amount:</span> {{ loan.amount }}
+                </p>
+
+                <p class="text-slate-700">
+                  <span class="font-semibold">Remaining:</span> {{ loan.remainingAmount }}
+                </p>
+
+                <p class="text-slate-700">
+                  <span class="font-semibold">Repaid:</span> {{ loan.repaidAmount }}
+                </p>
+
+                <p class="text-slate-700">
+                  <span class="font-semibold">Progress:</span> {{ loan.progressPercent }}%
+                </p>
+
+                <p class="text-slate-700">
+                  <span class="font-semibold">Created:</span> {{ loan.createdAt?.toFormat('dd LLL yyyy') }}
+                </p>
+
+                <p class="text-slate-700">
+                  <span class="font-semibold">Status:</span>
+                  @if(loan.status === 'active')
+                    <span class="inline-flex rounded-full bg-blue-100 text-blue-700 px-3 py-1 text-sm font-medium">
+                      Active
+                    </span>
+                  @elseif(loan.status === 'repaid')
+                    <span class="inline-flex rounded-full bg-green-100 text-green-700 px-3 py-1 text-sm font-medium">
+                      Repaid
+                    </span>
+                  @else
+                    <span class="inline-flex rounded-full bg-amber-100 text-amber-700 px-3 py-1 text-sm font-medium">
+                      Pending
+                    </span>
+                  @end
+                </p>
+              </div>
+
+              <div class="mt-4 mb-5">
+                <div class="flex justify-between text-sm text-slate-600 mb-2">
+                  <span class="font-medium">Repayment Progress</span>
+                  <span>{{ loan.progressPercent }}%</span>
+                </div>
+
+                <div class="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
+                  <div
+                    class="{{ loan.progressPercent === 100 ? 'bg-green-600' : 'bg-blue-600' }} h-3 rounded-full transition-all duration-500"
+                    style="width: {{ loan.progressPercent }}%"
+                  ></div>
+                </div>
+              </div>
+
+              <div class="mb-4">
+                <h3 class="text-lg font-semibold text-slate-900 mb-3">Repayments</h3>
+
+                @if(repaymentsByLoan && repaymentsByLoan[loan.id] && repaymentsByLoan[loan.id].length)
+                  <div class="overflow-x-auto">
+                    <table class="min-w-full text-sm">
+                      <thead>
+                        <tr class="border-b border-slate-200 text-left text-slate-500">
+                          <th class="py-2 pr-4 font-medium">Amount Paid</th>
+                          <th class="py-2 pr-4 font-medium">Date</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @each(repayment in repaymentsByLoan[loan.id])
+                          <tr class="border-b border-slate-100">
+                            <td class="py-3 pr-4 text-slate-700">{{ repayment.amount }}</td>
+                            <td class="py-3 pr-4 text-slate-700">{{ repayment.createdAt?.toFormat('dd LLL yyyy') }}</td>
+                          </tr>
+                        @end
+                      </tbody>
+                    </table>
+                  </div>
+                @else
+                  <p class="text-slate-500">No repayments made yet.</p>
+                @end
+              </div>
+
+              <div>
+                @if(loan.status !== 'repaid')
+                  <form method="POST" action="/repayments" class="flex flex-col sm:flex-row gap-3 sm:items-center">
+                    {{ csrfField() }}
+                    <input type="hidden" name="loan_id" value="{{ loan.id }}" />
+
+                    <input
+                      type="number"
+                      name="amount"
+                      step="0.01"
+                      min="0.01"
+                      placeholder="Repayment amount"
+                      required
+                      class="w-full sm:w-64 rounded-xl border border-slate-300 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+
+                    <button
+                      type="submit"
+                      class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl font-medium"
+                    >
+                      Repay
+                    </button>
+                  </form>
+                @else
+                  <p class="font-semibold text-green-700">Fully repaid</p>
+                @end
+              </div>
+            </div>
+          @end
+        </div>
+      @else
+        <p class="text-slate-500">You have no loans.</p>
+      @end
+    </section>
+
+    <section class="bg-white rounded-2xl shadow p-5">
+      <h2 class="text-xl font-semibold text-slate-900 mb-4">Recent Transactions</h2>
+
+      @if(recentTransactions.length)
+        <div class="overflow-x-auto">
+          <table class="min-w-full text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 text-left text-slate-500">
+                <th class="py-2 pr-4 font-medium">Title</th>
+                <th class="py-2 pr-4 font-medium">Type</th>
+                <th class="py-2 pr-4 font-medium">Amount</th>
+                <th class="py-2 pr-4 font-medium">Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              @each(transaction in recentTransactions)
+                <tr class="border-b border-slate-100">
+                  <td class="py-3 pr-4 text-slate-700">{{ transaction.title }}</td>
+                  <td class="py-3 pr-4 text-slate-700">{{ transaction.type }}</td>
+                  <td class="py-3 pr-4 text-slate-700">{{ transaction.amount }}</td>
+                  <td class="py-3 pr-4 text-slate-700">{{ transaction.transactionDate?.toFormat('dd LLL yyyy') }}</td>
+                </tr>
+              @end
+            </tbody>
+          </table>
+        </div>
+      @else
+        <p class="text-slate-500">No transactions yet.</p>
+      @end
+    </section>
+  </main>
+  {{-- Chart scripts --}}
+  <script>
+  const chartCanvas = document.getElementById('financeChart')
+
+  if (chartCanvas) {
+    new Chart(chartCanvas, {
+      type: 'bar',
+      data: {
+        labels: ['Income', 'Expenses', 'Balance'],
+        datasets: [
+          {
+            label: 'Amount',
+            data: [{{ income }}, {{ expenses }}, {{ balance }}],
+            backgroundColor: [
+              'rgba(34, 197, 94, 0.7)',
+              'rgba(239, 68, 68, 0.7)',
+              'rgba(59, 130, 246, 0.7)'
+            ],
+            borderColor: [
+              'rgba(34, 197, 94, 1)',
+              'rgba(239, 68, 68, 1)',
+              'rgba(59, 130, 246, 1)'
+            ],
+            borderWidth: 1,
+            borderRadius: 8
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            display: false
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true
+          }
+        }
+      }
+    })
+  }
+</script>
+</body>
+</html>

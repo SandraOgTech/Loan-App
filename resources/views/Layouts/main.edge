@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Finance Tracker</title>
+  @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+<body>
+  <div class="navbar">
+    <div class="nav-inner">
+      <div><strong>Finance Tracker</strong></div>
+
+      <div class="nav-links">
+        <a href="/dashboard">Dashboard</a>
+        <a href="/transactions">Transactions</a>
+        <a href="/loans/create">Create Loan</a>
+
+        <form method="POST" action="/logout" style="display:inline;">
+          {{ csrfField() }}
+          <button type="submit" class="logout-btn">Logout</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    @if(flashMessages.has('error'))
+      <div class="flash-error">
+        {{ flashMessages.get('error') }}
+      </div>
+    @end
+
+    @if(flashMessages.has('success'))
+      <div class="flash-success">
+        {{ flashMessages.get('success') }}
+      </div>
+    @end
+
+    {{ await $slots.main() }}
+  </div>
+</body>
+</html>

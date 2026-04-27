@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lender Dashboard</title>
+  @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+<body class="bg-slate-100 min-h-screen">
+  @include('partials/navbar')
+
+  <main class="max-w-6xl mx-auto px-4 py-6">
+    @include('partials/flash')
+
+    <h1 class="text-3xl font-bold text-slate-900 mb-6">Lender Dashboard</h1>
+
+    <div class="bg-white rounded-2xl shadow p-5 mb-6">
+      <p class="text-slate-700">
+        Welcome, <span class="font-semibold">{{ user.fullName }}</span>
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+
+  <div class="bg-white rounded-2xl shadow p-5">
+    <p class="text-sm text-slate-500 mb-1">Total Loaned</p>
+    <p class="text-2xl font-bold text-slate-900">#{{ totalLoaned }}</p>
+  </div>
+
+  <div class="bg-white rounded-2xl shadow p-5">
+    <p class="text-sm text-slate-500 mb-1">Total Repaid</p>
+    <p class="text-2xl font-bold text-green-600">#{{ totalRepaid }}</p>
+  </div>
+
+  <div class="bg-white rounded-2xl shadow p-5">
+    <p class="text-sm text-slate-500 mb-1">Outstanding</p>
+    <p class="text-2xl font-bold text-red-600">#{{ totalRemaining }}</p>
+  </div>
+
+</div>
+
+    <section class="bg-white rounded-2xl shadow p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xl font-semibold text-slate-900">Your Loans</h2>
+
+        <a
+          href="/loans/create"
+          class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl font-medium"
+        >
+          Create Loan
+        </a>
+      </div>
+
+      @if(loans.length)
+        <div class="space-y-4">
+          @each(loan in loans)
+            <div class="border border-slate-200 rounded-2xl p-5">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
+                <p class="text-slate-700">
+                  <span class="font-semibold">Borrower:</span>
+                  {{ borrowerMap && borrowerMap[loan.borrowerId] ? borrowerMap[loan.borrowerId] : 'Unknown Borrower' }}
+                </p>
+
+                <p class="text-slate-700">
+                  <span class="font-semibold">Loan Amount:</span> {{ loan.amount }}
+                </p>
+
+                <p class="text-slate-700">
+                  <span class="font-semibold">Remaining:</span> {{ loan.remainingAmount }}
+                </p>
+
+                <p class="text-slate-700">
+                  <span class="font-semibold">Repaid:</span> {{ loan.repaidAmount }}
+                </p>
+
+                <p class="text-slate-700">
+                  <span class="font-semibold">Progress:</span> {{ loan.progressPercent }}%
+                </p>
+
+                <p class="text-slate-700">
+                  <span class="font-semibold">Created:</span> {{ loan.createdAt?.toFormat('dd LLL yyyy') }}
+                </p>
+
+                <p class="text-slate-700 md:col-span-2">
+                  <span class="font-semibold">Status:</span>
+                  @if(loan.status === 'active')
+                    <span class="inline-flex rounded-full bg-blue-100 text-blue-700 px-3 py-1 text-sm font-medium">
+                      Active
+                    </span>
+                  @elseif(loan.status === 'repaid')
+                    <span class="inline-flex rounded-full bg-green-100 text-green-700 px-3 py-1 text-sm font-medium">
+                      Repaid
+                    </span>
+                  @else
+                    <span class="inline-flex rounded-full bg-amber-100 text-amber-700 px-3 py-1 text-sm font-medium">
+                      Pending
+                    </span>
+                  @end
+                </p>
+              </div>
+
+              <div class="mt-3 mb-5">
+                <div class="flex justify-between text-sm text-slate-600 mb-1">
+                  <span>Repayment Progress</span>
+                  <span>{{ loan.progressPercent }}%</span>
+                </div>
+
+                <div class="w-full bg-slate-200 rounded-full h-3">
+                  <div
+                    class="{{ loan.progressPercent === 100 ? 'bg-green-600' : 'bg-blue-600' }} h-3 rounded-full"
+                    style="width: {{ loan.progressPercent }}%"
+                  ></div>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="text-lg font-semibold text-slate-900 mb-3">Repayments</h3>
+
+                @if(repaymentsByLoan && repaymentsByLoan[loan.id] && repaymentsByLoan[loan.id].length)
+                  <div class="overflow-x-auto">
+                    <table class="min-w-full text-sm">
+                      <thead>
+                        <tr class="border-b border-slate-200 text-left text-slate-500">
+                          <th class="py-2 pr-4 font-medium">Amount Paid</th>
+                          <th class="py-2 pr-4 font-medium">Date</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @each(repayment in repaymentsByLoan[loan.id])
+                          <tr class="border-b border-slate-100">
+                            <td class="py-3 pr-4 text-slate-700">{{ repayment.amount }}</td>
+                            <td class="py-3 pr-4 text-slate-700">{{ repayment.createdAt?.toFormat('dd LLL yyyy') }}</td>
+                          </tr>
+                        @end
+                      </tbody>
+                    </table>
+                  </div>
+                @else
+                  <p class="text-slate-500">No repayments received yet.</p>
+                @end
+              </div>
+            </div>
+          @end
+        </div>
+      @else
+        <p class="text-slate-500">No loans created yet.</p>
+      @end
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<nav class="bg-slate-900 text-white">
+  <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+    <div class="text-lg font-semibold">Finance Tracker</div>
+
+    <div class="flex items-center gap-4">
+      @if(user && user.role === 'borrower')
+        <a href="/borrower/dashboard" class="hover:text-slate-300">Dashboard</a>
+        <a href="/transactions" class="hover:text-slate-300">Transactions</a>
+      @end
+
+      @if(user && user.role === 'lender')
+        <a href="/lender/dashboard" class="hover:text-slate-300">Dashboard</a>
+        <a href="/loans/create" class="hover:text-slate-300">Create Loan</a>
+      @end
+
+      @if(user)
+        <form method="POST" action="/logout">
+          {{ csrfField() }}
+          <button
+            type="submit"
+            class="bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded-lg"
+          >
+            Logout
+          </button>
+        </form>
+      @end
+    </div>
+  </div>
+</nav>
